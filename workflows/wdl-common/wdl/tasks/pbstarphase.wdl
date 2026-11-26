@@ -65,7 +65,7 @@ task pbstarphase_diplotype {
     File ref_fasta
     File ref_index
     Int threads = 2
-    Int mem_gb = 8
+    Int mem_gb = 16
     RuntimeAttributes runtime_attributes
   }
 

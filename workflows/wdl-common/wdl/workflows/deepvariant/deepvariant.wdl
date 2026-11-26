@@ -559,7 +559,7 @@ task deepvariant_postprocess_variants {
     Int total_deepvariant_tasks
     String docker_image
     Int threads = 8
-    Int mem_gb = 48
+    Int mem_gb = 72
     RuntimeAttributes runtime_attributes
   }
 
