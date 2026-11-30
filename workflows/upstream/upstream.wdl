@@ -216,6 +216,9 @@ workflow upstream {
     use_parabricks_deepvariant: {
       description: "Use Parabricks DeepVariant"
     }
+    custom_deepvariant_model_tar: {
+      description: "Optional tarball of a custom DeepVariant model, used in place of the bundled PacBio model. Must be trained for DeepVariant 1.10.0; models built for 1.6.x will not work"
+    }
     run_fibertools: {
       description: "Run fibertools to add nucleosome and MSP annotations to the aligned BAM"
     }
@@ -244,6 +247,7 @@ workflow upstream {
     Boolean single_sample = false
     Boolean use_gpu
     Boolean use_parabricks_deepvariant
+    File? custom_deepvariant_model_tar
     Boolean run_fibertools
     RuntimeAttributes default_runtime_attributes
   }
@@ -312,6 +316,7 @@ workflow upstream {
       ref_index = ref_index,
       ref_name = ref_name,
       gpu = use_gpu,
+      custom_deepvariant_model_tar = custom_deepvariant_model_tar,
       default_runtime_attributes = default_runtime_attributes
     }
   }
