@@ -66,7 +66,7 @@ workflow backend_configuration {
     RuntimeAttributes gcp_spot_runtime_attributes = object {
       backend: "GCP-Batch",
       preemptible_tries: 3,
-      max_retries: 3,
+      max_retries: 0,
       zones: select_first([zones]),
       cpuPlatform: select_first([cpuPlatform, "Intel Cascade Lake"]),
       gpuType: select_first([gpuType, ""]),
