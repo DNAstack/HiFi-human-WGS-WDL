@@ -39,6 +39,9 @@ workflow backend_configuration {
     container_registry: {
       description: "Container registry to use"
     }
+    default_container_registry: {
+      description: "Container registry to fall back on when container_registry is not supplied; each entrypoint can pass the registry appropriate to its own images"
+    }
   }
 
   input {
@@ -47,9 +50,8 @@ workflow backend_configuration {
     String? cpuPlatform
     String? gpuType
     String? container_registry
+    String default_container_registry = "quay.io/pacbio"
   }
-
-  String default_container_registry = "quay.io/pacbio"
 
   # 'GCP' is a deprecated alias for 'GCP-Batch'. It will be removed in the next major release.
   # Both values set the output struct backend to 'GCP-Batch'.
@@ -66,7 +68,7 @@ workflow backend_configuration {
     RuntimeAttributes gcp_spot_runtime_attributes = object {
       backend: "GCP-Batch",
       preemptible_tries: 3,
-      max_retries: 3,
+      max_retries: 0,
       zones: select_first([zones]),
       cpuPlatform: select_first([cpuPlatform, "Intel Cascade Lake"]),
       gpuType: select_first([gpuType, ""]),
