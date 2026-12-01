@@ -9,6 +9,7 @@
   "humanwgs_singleton.pbsamoa_merge_mem_gb": 32,
   "humanwgs_singleton.hiphase_override_mem_gb": null,
   "humanwgs_singleton.pbstarphase_diplotype_override_mem_gb": null,
+  "humanwgs_singleton.deepvariant_postprocess_variants_override_mem_gb": null,
   "humanwgs_singleton.use_gpu": false,
   "humanwgs_singleton.use_parabricks_deepvariant": false,
   "humanwgs_singleton.custom_deepvariant_model_tar": null,
