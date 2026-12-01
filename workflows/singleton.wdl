@@ -568,6 +568,11 @@ workflow humanwgs_singleton {
       description: "Override DeepVariant postprocess_variants memory request (GiB). Default: 72",
       group: "Resource"
     }
+    pbmm2_align_wgs_override_mem_gb: {
+      name: "pbmm2 alignment memory override",
+      description: "Override pbmm2 alignment memory request per chunk (GiB). Default: 64",
+      group: "Resource"
+    }
     use_gpu: {
       name: "Use GPU",
       description: "Use GPU when possible",
@@ -655,6 +660,7 @@ workflow humanwgs_singleton {
     Int? hiphase_override_mem_gb
     Int? pbstarphase_diplotype_override_mem_gb
     Int? deepvariant_postprocess_variants_override_mem_gb
+    Int? pbmm2_align_wgs_override_mem_gb
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
     File? custom_deepvariant_model_tar
@@ -733,6 +739,7 @@ workflow humanwgs_singleton {
     use_parabricks_deepvariant = use_parabricks_deepvariant,
     custom_deepvariant_model_tar = custom_deepvariant_model_tar,
     deepvariant_postprocess_variants_override_mem_gb = deepvariant_postprocess_variants_override_mem_gb,
+    pbmm2_align_wgs_override_mem_gb = pbmm2_align_wgs_override_mem_gb,
     run_fibertools = run_fibertools,
     default_runtime_attributes = default_runtime_attributes
   }

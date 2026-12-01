@@ -102,6 +102,7 @@ flowchart TD
 | Int? | hiphase_override_mem_gb | HiPhase memory override (GiB)<br/><br/>Default: `96` (task default) | |
 | Int? | pbstarphase_diplotype_override_mem_gb | StarPhase diplotype memory override (GiB)<br/><br/>Default: `16` (task default) | Only used when StarPhase runs. |
 | Int? | deepvariant_postprocess_variants_override_mem_gb | DeepVariant postprocess_variants memory override (GiB)<br/><br/>Default: `72` (task default) | Not used by Parabricks DeepVariant. |
+| Int? | pbmm2_align_wgs_override_mem_gb | pbmm2 alignment memory override, per chunk (GiB)<br/><br/>Default: `64` (task default) | Applies to every alignment chunk. Not used for fail-read alignment. |
 | Boolean | use_gpu | Use GPU when possible<br/><br/>Default: `false` | [GPU support](./gpu.md#gpu-support) |
 | Boolean | use_parabricks_deepvariant | Use Parabricks DeepVariant implementation<br/><br/>Default: `false` | If both `use_parabricks_deepvariant` and `use_gpu` are set to `true`, Parabricks DeepVariant will be used instead of standard DeepVariant.<br/><br/>[Parabricks DeepVariant](./parabricks.md#parabricks-deepvariant-subworkflow) |
 | File? | custom_deepvariant_model_tar | Optional tarball of a custom DeepVariant model, used in place of the bundled PacBio model | Used by make_examples and call_variants. Must be trained for DeepVariant 1.10.0; models built for 1.6.x will not work. Not used by Parabricks DeepVariant. |

@@ -206,6 +206,9 @@ workflow upstream {
     pbsamoa_merge_mem_gb: {
       description: "pbsamoa merge memory (GB)"
     }
+    pbmm2_align_wgs_override_mem_gb: {
+      description: "Memory for each pbmm2_align_wgs chunk in GiB; 64 when unset"
+    }
     single_sample: {
       description: "Single sample workflow",
       group: "Common"
@@ -247,6 +250,7 @@ workflow upstream {
     File sawfish_expected_bed_female
     Boolean use_alignment_chunking
     Int pbsamoa_merge_mem_gb
+    Int? pbmm2_align_wgs_override_mem_gb
     Boolean single_sample = false
     Boolean use_gpu
     Boolean use_parabricks_deepvariant
@@ -263,6 +267,7 @@ workflow upstream {
       use_alignment_chunking = use_alignment_chunking,
       ref_fasta = ref_fasta,
       ref_name = ref_name,
+      pbmm2_align_wgs_override_mem_gb = pbmm2_align_wgs_override_mem_gb,
       default_runtime_attributes = default_runtime_attributes
     }
   }

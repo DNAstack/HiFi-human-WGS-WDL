@@ -10,6 +10,7 @@
   "humanwgs_family.hiphase_override_mem_gb": null,
   "humanwgs_family.pbstarphase_diplotype_override_mem_gb": null,
   "humanwgs_family.deepvariant_postprocess_variants_override_mem_gb": null,
+  "humanwgs_family.pbmm2_align_wgs_override_mem_gb": null,
   "humanwgs_family.use_gpu": false,
   "humanwgs_family.use_parabricks_deepvariant": false,
   "humanwgs_family.custom_deepvariant_model_tar": null,
