@@ -99,6 +99,7 @@ flowchart TD
 | File? | methbat_region_tsv_override | Optional TSV file to override the default MethBat methylation profiling regions | |
 | Boolean | use_alignment_chunking | Whether to chunk BAM files for alignment. If false, all reads will be aligned in a single chunk.<br/><br/>Default: `true` | |
 | Int | pbsamoa_merge_mem_gb | pbsamoa merge memory<br/><br/>Default: `32` | |
+| Int? | hiphase_override_mem_gb | HiPhase memory override (GiB)<br/><br/>Default: `96` (task default) | |
 | Boolean | use_gpu | Use GPU when possible<br/><br/>Default: `false` | [GPU support](./gpu.md#gpu-support) |
 | Boolean | use_parabricks_deepvariant | Use Parabricks DeepVariant implementation<br/><br/>Default: `false` | If both `use_parabricks_deepvariant` and `use_gpu` are set to `true`, Parabricks DeepVariant will be used instead of standard DeepVariant.<br/><br/>[Parabricks DeepVariant](./parabricks.md#parabricks-deepvariant-subworkflow) |
 | File? | custom_deepvariant_model_tar | Optional tarball of a custom DeepVariant model, used in place of the bundled PacBio model | Used by make_examples and call_variants. Must be trained for DeepVariant 1.10.0; models built for 1.6.x will not work. Not used by Parabricks DeepVariant. |

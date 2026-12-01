@@ -588,6 +588,11 @@ workflow humanwgs_family {
       description: "Override GLnexus memory request (GB)",
       group: "Resource"
     }
+    hiphase_override_mem_gb: {
+      name: "HiPhase memory override",
+      description: "Override HiPhase memory request (GiB). Default: 96",
+      group: "Resource"
+    }
     use_gpu: {
       name: "Use GPU",
       description: "Use GPU when possible",
@@ -664,6 +669,7 @@ workflow humanwgs_family {
     Int pbsamoa_merge_mem_gb = 32
     Int sawfish_call_mem_gb = 32
     Int glnexus_mem_gb = 60
+    Int? hiphase_override_mem_gb
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
     File? custom_deepvariant_model_tar
@@ -789,6 +795,7 @@ workflow humanwgs_family {
       sawfish_expected_bed_female = sawfish_expected_bed_female,
       methbat_region_tsv = methbat_region_tsv,
       run_starphase = run_starphase,
+      hiphase_override_mem_gb = hiphase_override_mem_gb,
       default_runtime_attributes = default_runtime_attributes
     }
   }
