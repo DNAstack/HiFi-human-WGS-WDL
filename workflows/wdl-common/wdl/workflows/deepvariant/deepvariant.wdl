@@ -56,6 +56,9 @@ workflow deepvariant {
     custom_deepvariant_model_tar: {
       description: "Optional tarball of a custom DeepVariant model (checkpoint directory contents, including example_info.json), used in place of the bundled PacBio model for make_examples and call_variants. Must be trained for the DeepVariant version in use (1.10.0); models built for 1.6.x will not work"
     }
+    deepvariant_postprocess_variants_override_mem_gb: {
+      description: "Memory for deepvariant_postprocess_variants in GiB; 72 when unset"
+    }
     gpu: {
       description: "Use GPU for DeepVariant"
     }
@@ -79,6 +82,7 @@ workflow deepvariant {
     Boolean gvcf_output = true
     String deepvariant_version = "1.10.0"
     File? custom_deepvariant_model_tar
+    Int? deepvariant_postprocess_variants_override_mem_gb
     Boolean gpu
     Int max_nproc = 64
     RuntimeAttributes default_runtime_attributes
@@ -147,6 +151,7 @@ workflow deepvariant {
     ref_name = ref_name,
     total_deepvariant_tasks = total_deepvariant_tasks,
     docker_image = docker_image,
+    mem_gb = select_first([deepvariant_postprocess_variants_override_mem_gb, 72]),  # 72 = deepvariant_postprocess_variants task default
     runtime_attributes = default_runtime_attributes
   }
 
