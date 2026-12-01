@@ -53,6 +53,9 @@ workflow deepvariant {
     deepvariant_version: {
       description: "DeepVariant version"
     }
+    custom_deepvariant_model_tar: {
+      description: "Optional tarball of a custom DeepVariant model (checkpoint directory contents, including example_info.json), used in place of the bundled PacBio model for make_examples and call_variants. Must be trained for the DeepVariant version in use (1.10.0); models built for 1.6.x will not work"
+    }
     gpu: {
       description: "Use GPU for DeepVariant"
     }
@@ -75,6 +78,7 @@ workflow deepvariant {
     Boolean output_deepvariant_phasing = false
     Boolean gvcf_output = true
     String deepvariant_version = "1.10.0"
+    File? custom_deepvariant_model_tar
     Boolean gpu
     Int max_nproc = 64
     RuntimeAttributes default_runtime_attributes
@@ -101,6 +105,7 @@ workflow deepvariant {
       total_deepvariant_tasks = total_deepvariant_tasks,
       output_deepvariant_phasing = output_deepvariant_phasing,
       gvcf_output = gvcf_output,
+      custom_deepvariant_model_tar = custom_deepvariant_model_tar,
       docker_image = docker_image,
       runtime_attributes = default_runtime_attributes
     }
@@ -112,6 +117,7 @@ workflow deepvariant {
       ref_name = ref_name,
       example_tfrecord_tars = deepvariant_make_examples.example_tfrecord_tar,
       total_deepvariant_tasks = total_deepvariant_tasks,
+      custom_deepvariant_model_tar = custom_deepvariant_model_tar,
       docker_image = docker_image,
       threads = if (max_nproc < 64) then max_nproc else 64,
       runtime_attributes = default_runtime_attributes
@@ -124,6 +130,7 @@ workflow deepvariant {
       ref_name = ref_name,
       example_tfrecord_tars = deepvariant_make_examples.example_tfrecord_tar,
       total_deepvariant_tasks = total_deepvariant_tasks,
+      custom_deepvariant_model_tar = custom_deepvariant_model_tar,
       docker_image = docker_image + "-gpu",
       runtime_attributes = default_runtime_attributes
     }
@@ -201,6 +208,9 @@ task deepvariant_make_examples {
     gvcf_output: {
       description: "Output GVCF nonvariant site TFRecords"
     }
+    custom_deepvariant_model_tar: {
+      description: "Optional tarball of a custom DeepVariant model (checkpoint directory contents, including example_info.json), used in place of the bundled PacBio model for make_examples and call_variants. Must be trained for the DeepVariant version in use (1.10.0); models built for 1.6.x will not work"
+    }
     docker_image: {
       description: "Docker image URL"
     }
@@ -227,6 +237,7 @@ task deepvariant_make_examples {
     Int total_deepvariant_tasks
     Boolean output_deepvariant_phasing
     Boolean gvcf_output
+    File? custom_deepvariant_model_tar
     String docker_image
     Int threads_per_task = 1
     Int mem_gb_per_task = 4
@@ -235,7 +246,7 @@ task deepvariant_make_examples {
 
   Int task_end_index = task_start_index + tasks_per_shard - 1
 
-  Int disk_size = ceil(size(aligned_bams, "GB") * 2 + size(ref_fasta, "GB") + 20)
+  Int disk_size = ceil(size(aligned_bams, "GB") * 2 + size(ref_fasta, "GB") + size(custom_deepvariant_model_tar, "GB") * 2 + 20)
 
   command <<<
     set -euo pipefail
@@ -256,6 +267,15 @@ task deepvariant_make_examples {
 
     mkdir example_tfrecords nonvariant_site_tfrecords read_phasing
 
+    if ~{defined(custom_deepvariant_model_tar)}; then
+      mkdir --parents custom_deepvariant_model
+      tar --no-same-owner --gzip --extract --verbose --file "~{custom_deepvariant_model_tar}" --directory custom_deepvariant_model
+      DEEPVARIANT_MODEL="$(pwd)/custom_deepvariant_model"
+    else
+      DEEPVARIANT_MODEL="/opt/models/pacbio"
+    fi
+    echo "DeepVariant model: ${DEEPVARIANT_MODEL}"
+
     # shellcheck disable=SC2068,SC2046,SC2086
     seq ~{task_start_index} ~{task_end_index} \
     | parallel \
@@ -272,7 +292,7 @@ task deepvariant_make_examples {
         ~{if (gvcf_output) then "--gvcf 'nonvariant_site_tfrecords/gvcf.tfrecord@~{total_deepvariant_tasks}.gz'" else ""} \
         ~{if (output_deepvariant_phasing) then "--output_phase_info=true" else ""} \
         ~{if (output_deepvariant_phasing) then "--output_local_read_phasing='read_phasing/read_phasing_debug@~{total_deepvariant_tasks}.tsv'" else ""} \
-        --checkpoint /opt/models/pacbio \
+        --checkpoint "${DEEPVARIANT_MODEL}" \
         --task {}
 
     tar --gzip --create --verbose --file "~{sample_id}.~{task_start_index}.example_tfrecords.tar.gz" example_tfrecords \
@@ -327,6 +347,9 @@ task deepvariant_call_variants_cpu {
     total_deepvariant_tasks: {
       description: "Total DeepVariant tasks"
     }
+    custom_deepvariant_model_tar: {
+      description: "Optional tarball of a custom DeepVariant model (checkpoint directory contents, including example_info.json), used in place of the bundled PacBio model for make_examples and call_variants. Must be trained for the DeepVariant version in use (1.10.0); models built for 1.6.x will not work"
+    }
     docker_image: {
       description: "Docker image URL"
     }
@@ -349,6 +372,7 @@ task deepvariant_call_variants_cpu {
     String ref_name
     Array[File] example_tfrecord_tars
     Int total_deepvariant_tasks
+    File? custom_deepvariant_model_tar
     String docker_image
     Int threads = 64
     Int writer_threads = 8
@@ -356,7 +380,7 @@ task deepvariant_call_variants_cpu {
     RuntimeAttributes runtime_attributes
   }
 
-  Int disk_size = ceil(size(example_tfrecord_tars, "GB") * 2 + 100)
+  Int disk_size = ceil(size(example_tfrecord_tars, "GB") * 2 + size(custom_deepvariant_model_tar, "GB") * 2 + 100)
 
   command <<<
     set -euo pipefail
@@ -365,11 +389,20 @@ task deepvariant_call_variants_cpu {
       tar --no-same-owner --gzip --extract --verbose --file "${tfrecord_tar}"
     done < "~{write_lines(example_tfrecord_tars)}"
 
+    if ~{defined(custom_deepvariant_model_tar)}; then
+      mkdir --parents custom_deepvariant_model
+      tar --no-same-owner --gzip --extract --verbose --file "~{custom_deepvariant_model_tar}" --directory custom_deepvariant_model
+      DEEPVARIANT_MODEL="$(pwd)/custom_deepvariant_model"
+    else
+      DEEPVARIANT_MODEL="/opt/models/pacbio"
+    fi
+    echo "DeepVariant model: ${DEEPVARIANT_MODEL}"
+
     /opt/deepvariant/bin/call_variants \
       --writer_threads ~{writer_threads} \
       --outfile call_variants_output.tfrecord.gz \
       --examples "example_tfrecords/make_examples.tfrecord@~{total_deepvariant_tasks}.gz" \
-      --checkpoint "/opt/models/pacbio"
+      --checkpoint "${DEEPVARIANT_MODEL}"
 
     tar --gzip --create --verbose --file "~{sample_id}.~{ref_name}.call_variants_output.tar.gz" call_variants_output*.tfrecord.gz \
     && rm --verbose call_variants_output*.tfrecord.gz \
@@ -416,6 +449,9 @@ task deepvariant_call_variants_gpu {
     total_deepvariant_tasks: {
       description: "Total DeepVariant tasks"
     }
+    custom_deepvariant_model_tar: {
+      description: "Optional tarball of a custom DeepVariant model (checkpoint directory contents, including example_info.json), used in place of the bundled PacBio model for make_examples and call_variants. Must be trained for the DeepVariant version in use (1.10.0); models built for 1.6.x will not work"
+    }
     docker_image: {
       description: "Docker image URL"
     }
@@ -438,6 +474,7 @@ task deepvariant_call_variants_gpu {
     String ref_name
     Array[File] example_tfrecord_tars
     Int total_deepvariant_tasks
+    File? custom_deepvariant_model_tar
     String docker_image
     Int threads = 8
     Int writer_threads = 4
@@ -445,7 +482,7 @@ task deepvariant_call_variants_gpu {
     RuntimeAttributes runtime_attributes
   }
 
-  Int disk_size = ceil(size(example_tfrecord_tars, "GB") * 2 + 100)
+  Int disk_size = ceil(size(example_tfrecord_tars, "GB") * 2 + size(custom_deepvariant_model_tar, "GB") * 2 + 100)
   Int gpuCount = 1
 
   command <<<
@@ -455,11 +492,20 @@ task deepvariant_call_variants_gpu {
       tar --no-same-owner --gzip --extract --verbose --file "${tfrecord_tar}"
     done < "~{write_lines(example_tfrecord_tars)}"
 
+    if ~{defined(custom_deepvariant_model_tar)}; then
+      mkdir --parents custom_deepvariant_model
+      tar --no-same-owner --gzip --extract --verbose --file "~{custom_deepvariant_model_tar}" --directory custom_deepvariant_model
+      DEEPVARIANT_MODEL="$(pwd)/custom_deepvariant_model"
+    else
+      DEEPVARIANT_MODEL="/opt/models/pacbio"
+    fi
+    echo "DeepVariant model: ${DEEPVARIANT_MODEL}"
+
     /opt/deepvariant/bin/call_variants \
       --writer_threads ~{writer_threads} \
       --outfile call_variants_output.tfrecord.gz \
       --examples "example_tfrecords/make_examples.tfrecord@~{total_deepvariant_tasks}.gz" \
-      --checkpoint "/opt/models/pacbio"
+      --checkpoint "${DEEPVARIANT_MODEL}"
 
     tar --gzip --create --verbose --file "~{sample_id}.~{ref_name}.call_variants_output.tar.gz" call_variants_output*.tfrecord.gz \
     && rm --verbose call_variants_output*.tfrecord.gz \

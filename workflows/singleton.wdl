@@ -563,6 +563,10 @@ workflow humanwgs_singleton {
       description: "Use Parabricks DeepVariant for small variant calling when GPU is enabled",
       group: "Resource"
     }
+    custom_deepvariant_model_tar: {
+      name: "Custom DeepVariant model tarball",
+      description: "Optional tarball of a custom DeepVariant model, used in place of the bundled PacBio model. Must be trained for DeepVariant 1.10.0; models built for 1.6.x will not work. Not used by Parabricks DeepVariant"
+    }
     run_fibertools: {
       name: "Run fibertools",
       description: "Run fibertools to add nucleosome and MSP annotations to the aligned BAM"
@@ -635,6 +639,7 @@ workflow humanwgs_singleton {
     Int pbsamoa_merge_mem_gb = 32
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
+    File? custom_deepvariant_model_tar
     Boolean run_fibertools = false
 
     # Backend configuration
@@ -708,6 +713,7 @@ workflow humanwgs_singleton {
     single_sample = true,
     use_gpu = use_gpu,
     use_parabricks_deepvariant = use_parabricks_deepvariant,
+    custom_deepvariant_model_tar = custom_deepvariant_model_tar,
     run_fibertools = run_fibertools,
     default_runtime_attributes = default_runtime_attributes
   }
