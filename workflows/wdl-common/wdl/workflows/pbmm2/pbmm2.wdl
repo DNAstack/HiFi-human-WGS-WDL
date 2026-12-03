@@ -58,8 +58,16 @@ workflow pbmm2 {
     runtime_attributes = default_runtime_attributes
   }
 
-  call index_input_bam { input:
+  call preprocess_bam { input:
     bam = bam,
+    runtime_attributes = default_runtime_attributes
+  }
+
+  # Jasmine and the read-group repair only write a new BAM when they change it
+  File preprocessed_bam = select_first([preprocess_bam.processed_bam, bam])
+
+  call index_input_bam { input:
+    bam = preprocessed_bam,
     use_alignment_chunking = use_alignment_chunking,
     runtime_attributes = default_runtime_attributes
   }
@@ -69,7 +77,7 @@ workflow pbmm2 {
     else [-1]) {
     call pbmm2_align_wgs { input:
       sample_id = sample_id,
-      bam = bam,
+      bam = preprocessed_bam,
       pbindex = index_input_bam.pbindex,
       pbmm2_index = create_pbmm2_index.index,
       ref_name = ref_name,
@@ -83,7 +91,145 @@ workflow pbmm2 {
   output {
     Array[File] aligned_bams = pbmm2_align_wgs.aligned_bam
     Array[File] aligned_bam_indices = pbmm2_align_wgs.aligned_bam_index
-    Array[String] msg = index_input_bam.msg
+    Array[String] msg = flatten([preprocess_bam.msg, index_input_bam.msg])
+  }
+}
+
+task preprocess_bam {
+  meta {
+    description: "Repair read groups duplicated by a bad merge of chunked BAMs, then call 5mCpG with Jasmine when a HiFi BAM has kinetics but no base modification tags. Outputs a new BAM only if it changed."
+    outputs: {
+      processed_bam: {
+        description: "Preprocessed BAM, with the same file name as the input; only present if Jasmine ran or read groups were repaired"
+      },
+      msg: {
+        description: "Array of messages"
+      }
+    }
+  }
+
+  parameter_meta {
+    bam: {
+      description: "Unaligned HiFi BAM"
+    }
+    threads: {
+      description: "Number of threads to use"
+    }
+    mem_gb: {
+      description: "Memory to use in GiB"
+    }
+    runtime_attributes: {
+      description: "Runtime attribute structure"
+    }
+  }
+
+  input {
+    File bam
+    Int threads = 16
+    Int mem_gb = 32
+    RuntimeAttributes runtime_attributes
+  }
+
+  # Room for the input, a read-group-repaired copy and Jasmine's output
+  Int disk_size = ceil(size(bam, "GB") * 3 + 20)
+
+  # jasmine is not in PacBio's images; this is our docker/jasmine image
+  String jasmine_docker_image = (if (runtime_attributes.container_registry == "quay.io/pacbio") then "dnastack" else runtime_attributes.container_registry) + "/jasmine@sha256:38de6ef867236c11d6eb6754b61b5a1a514dc28033b096f7d941128e8b409143"  # jasmine:2.4.0_1.0.0
+
+  command <<<
+    set -euo pipefail
+
+    touch messages.txt
+
+    # Check for presence of kinetics and basemod tags
+    cat << EOF > detect_bam_tags.py
+    import json, pysam
+    def check_bam_file(bam_file_path, n_records):
+      output = dict()
+      save = pysam.set_verbosity(0)  # suppress [E::idx_find_and_load]
+      with pysam.AlignmentFile(bam_file_path, 'rb', check_sq=False) as bam_file:
+        pysam.set_verbosity(save)  # restore warnings
+        unique_tags = set()
+        for i, record in enumerate(bam_file):
+          if i >= n_records: break
+          unique_tags.update(tag[0] for tag in record.tags)
+      output['kinetics'] = bool(unique_tags & {'fi', 'ri', 'fp', 'rp', 'ip', 'pw'})
+      output['base_modification'] = bool(unique_tags & {'MM', 'ML', 'Mm', 'Ml'})
+      return output
+    print(json.dumps(check_bam_file('~{bam}', 10000)))
+    EOF
+
+    read -r kinetics base_modification <<< "$(python3 ./detect_bam_tags.py | jq -r '. | [.kinetics, .base_modification] | @tsv')"
+
+    current_bam="~{bam}"
+
+    # Read groups duplicated with -HASH suffixes come from a bad merge of chunked BAMs of the same movie.
+    # Repair them before Jasmine, which fails on read group IDs it can't parse.
+    rc=0
+    base_id=$(detect_duplicate_rgs --input-bam "${current_bam}" --fixed-header header.no_duplicate_rgs.sam) || rc=$?
+    case "${rc}" in
+      0)
+        ;;
+      1)
+        echo "Input ~{basename(bam)} has duplicate suffixed read groups from a bad merge of chunked BAMs.  Setting all read groups to [${base_id}]." >> messages.txt
+        echo "RGs prior to fix:"
+        samtools view -H "${current_bam}" | grep -E "^@RG" | cut -f 2
+        samtools addreplacerg \
+          -m overwrite_all \
+          -R "${base_id}" \
+          -@ ~{threads - 2} \
+          --output-fmt BAM \
+          "${current_bam}" \
+        | samtools reheader \
+          header.no_duplicate_rgs.sam \
+          - \
+        > rg_repaired.bam
+        current_bam="rg_repaired.bam"
+        echo "RGs following fix:"
+        samtools view -H "${current_bam}" | grep -E "^@RG" | cut -f 2
+        ;;
+      2)
+        echo "Input ~{basename(bam)} has duplicate suffixed read groups alongside other read groups, so they can't be repaired automatically; please reach out to bioinformatics support." >&2
+        exit 1
+        ;;
+      *)
+        exit "${rc}"
+        ;;
+    esac
+
+    jasmine --version
+    if [ "${kinetics}" = true ] && [ "${base_modification}" = false ]; then
+      echo "Input ~{basename(bam)} contains consensus kinetics tags and no base modification tags.  Running Jasmine to call 5mCpG." >> messages.txt
+      jasmine \
+        --num-threads ~{threads} \
+        "${current_bam}" \
+        jasmine.bam
+      if [ "${current_bam}" = "rg_repaired.bam" ]; then rm --verbose rg_repaired.bam; fi
+      current_bam="jasmine.bam"
+    fi
+
+    # Keep the input's file name so aligned outputs are named as before
+    if [ "${current_bam}" != "~{bam}" ]; then
+      mkdir preprocessed
+      mv --verbose "${current_bam}" "preprocessed/~{basename(bam)}"
+    fi
+  >>>
+
+  output {
+    File? processed_bam = "preprocessed/~{basename(bam)}"
+    Array[String] msg = read_lines("messages.txt")
+  }
+
+  runtime {
+    docker: jasmine_docker_image
+    cpu: threads
+    memory: "~{mem_gb} GiB"
+    disk: "~{disk_size} GB"
+    disks: "local-disk ~{disk_size} SSD"
+    preemptible: runtime_attributes.preemptible_tries
+    maxRetries: runtime_attributes.max_retries
+    zones: runtime_attributes.zones
+    cpuPlatform: runtime_attributes.cpuPlatform
   }
 }
 

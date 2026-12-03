@@ -19,3 +19,4 @@ quay.io/pacbio/workflow-data-container-hifi-human-wgs-wdl-grch38@sha256:5e3f23e4
 google/deepvariant:1.10.0
 google/deepvariant:1.10.0-gpu
 nvcr.io/nvidia/clara/clara-parabricks:4.7.0-1
+us-central1-docker.pkg.dev/workflow-resources/workflow-images/jasmine@sha256:38de6ef867236c11d6eb6754b61b5a1a514dc28033b096f7d941128e8b409143
