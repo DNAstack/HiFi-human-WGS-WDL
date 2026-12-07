@@ -134,7 +134,7 @@ task preprocess_bam {
   Int disk_size = ceil(size(bam, "GB") * 3 + 20)
 
   # jasmine is not in PacBio's images; this is our docker/jasmine image
-  String jasmine_docker_image = (if (runtime_attributes.container_registry == "quay.io/pacbio") then "dnastack" else runtime_attributes.container_registry) + "/jasmine@sha256:38de6ef867236c11d6eb6754b61b5a1a514dc28033b096f7d941128e8b409143"  # jasmine:2.4.0_1.0.0
+  String jasmine_docker_image = (if (runtime_attributes.container_registry == "quay.io/pacbio") then "dnastack" else runtime_attributes.container_registry) + "/jasmine:2.4.0_0.0.1@sha256:c97503ba3f9baba75c7526995125c05004717fc4f559d0d840accb0fd21eae21"  # jasmine:2.4.0_0.0.1
 
   command <<<
     set -euo pipefail
