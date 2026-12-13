@@ -565,6 +565,10 @@ workflow humanwgs_singleton {
       name: "Skip alignment",
       description: "Use the pre-aligned BAM (aligned_bam / aligned_bam_index) instead of aligning hifi_reads with pbmm2. The BAM must be coordinate-sorted and indexed, and every @RG SM must equal the sample ID; the workflow stops before variant calling otherwise."
     }
+    hiphase_no_supplemental_joins: {
+      name: "HiPhase: no supplemental joins",
+      description: "Pass --no-supplemental-joins to HiPhase so phase blocks are not joined through supplementary alignments. Off by default (HiPhase command unchanged)."
+    }
     use_gpu: {
       name: "Use GPU",
       description: "Use GPU when possible",
@@ -648,6 +652,7 @@ workflow humanwgs_singleton {
     File? aligned_bam
     File? aligned_bam_index
     Boolean skip_alignment = false
+    Boolean hiphase_no_supplemental_joins = false
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
     Boolean run_fibertools = false
@@ -749,6 +754,7 @@ workflow humanwgs_singleton {
     sawfish_expected_bed_female = sawfish_expected_bed_female,
     methbat_region_tsv = methbat_region_tsv,
     run_starphase = run_starphase,
+    hiphase_no_supplemental_joins = hiphase_no_supplemental_joins,
     default_runtime_attributes = default_runtime_attributes
   }
 

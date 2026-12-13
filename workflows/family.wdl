@@ -592,6 +592,10 @@ workflow humanwgs_family {
       description: "Override GLnexus memory request (GB)",
       group: "Resource"
     }
+    hiphase_no_supplemental_joins: {
+      name: "HiPhase: no supplemental joins",
+      description: "Pass --no-supplemental-joins to HiPhase so phase blocks are not joined through supplementary alignments. Off by default (HiPhase command unchanged)."
+    }
     use_gpu: {
       name: "Use GPU",
       description: "Use GPU when possible",
@@ -664,6 +668,7 @@ workflow humanwgs_family {
     Int pbsamoa_merge_mem_gb = 32
     Int sawfish_call_mem_gb = 32
     Boolean skip_alignment = false
+    Boolean hiphase_no_supplemental_joins = false
     Int glnexus_mem_gb = 60
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
@@ -791,6 +796,7 @@ workflow humanwgs_family {
       sawfish_expected_bed_female = sawfish_expected_bed_female,
       methbat_region_tsv = methbat_region_tsv,
       run_starphase = run_starphase,
+      hiphase_no_supplemental_joins = hiphase_no_supplemental_joins,
       default_runtime_attributes = default_runtime_attributes
     }
   }

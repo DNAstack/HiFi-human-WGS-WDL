@@ -264,6 +264,9 @@ workflow downstream {
     run_starphase: {
       description: "Whether to run StarPhase task"
     }
+    hiphase_no_supplemental_joins: {
+      description: "Pass --no-supplemental-joins to HiPhase (do not join phase blocks through supplementary alignments)"
+    }
     default_runtime_attributes: {
       description: "Default runtime attribute structure"
     }
@@ -288,6 +291,7 @@ workflow downstream {
     File sawfish_expected_bed_female
     File methbat_region_tsv
     Boolean run_starphase
+    Boolean hiphase_no_supplemental_joins = false
     RuntimeAttributes default_runtime_attributes
   }
 
@@ -317,6 +321,7 @@ workflow downstream {
     ref_name = ref_name,
     ref_fasta = ref_fasta,
     ref_index = ref_index,
+    no_supplemental_joins = hiphase_no_supplemental_joins,
     runtime_attributes = default_runtime_attributes
   }
 
