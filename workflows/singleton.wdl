@@ -563,7 +563,7 @@ workflow humanwgs_singleton {
     }
     skip_alignment: {
       name: "Skip alignment",
-      description: "Use the pre-aligned BAM (aligned_bam / aligned_bam_index) instead of aligning hifi_reads with pbmm2. The BAM must be coordinate-sorted and indexed, and every @RG SM must equal the sample ID; the workflow stops before variant calling otherwise."
+      description: "Use the pre-aligned BAM (aligned_bam / aligned_bam_index) instead of aligning hifi_reads with pbmm2. Before any caller runs, the workflow stops unless the BAM passes samtools quickcheck, is coordinate-sorted, has @SQ names and lengths equal to the reference .fai, has an index that loads, and has every @RG SM equal to the sample ID. Missing MM/ML tags only produce a warning."
     }
     use_gpu: {
       name: "Use GPU",

@@ -289,19 +289,23 @@ workflow upstream {
   }
 
   if (skip_alignment) {
-    call check_bam_sample_name { input:
+    call check_prealigned_bam { input:
       sample_id = sample_id,
       aligned_bam = prealigned_bam,
       aligned_bam_index = prealigned_bam_index,
+      ref_index = ref_index,
       runtime_attributes = default_runtime_attributes
     }
 
-    # Gate the pre-aligned BAM on the check, so no caller starts on a BAM with the wrong sample name
-    if (check_bam_sample_name.sample_name_matches) {
+    # Gate the pre-aligned BAM on the check, so no caller starts on a BAM that fails it
+    if (check_prealigned_bam.passed) {
       File checked_prealigned_bam = select_first([prealigned_bam])
       File checked_prealigned_bam_index = select_first([prealigned_bam_index])
     }
-    Array[String] skip_alignment_msg = ["Alignment skipped: using the pre-aligned BAM provided for ~{sample_id}."]
+    Array[String] skip_alignment_msg = flatten([
+      ["Alignment skipped: using the pre-aligned BAM provided for ~{sample_id}."],
+      check_prealigned_bam.msg
+    ])
   }
 
   File aligned_bam_data = select_first([pbmm2_aligned_bam, checked_prealigned_bam])
@@ -557,9 +561,9 @@ workflow upstream {
 }
 
 
-task check_bam_sample_name {
+task check_prealigned_bam {
   meta {
-    description: "Check that a pre-aligned BAM and its index were provided, that the BAM has @RG header lines and that every @RG SM equals the sample ID. DeepVariant and sawfish take the sample name from the BAM, and HiPhase requires it to match sample_id."
+    description: "Check a pre-aligned BAM before any caller uses it: the BAM and its index were provided; the BAM is not truncated (samtools quickcheck); the header says SO:coordinate; its @SQ names and lengths equal the reference .fai, in order; the index loads; @RG header lines are present and every @RG SM equals the sample ID (DeepVariant and sawfish take the sample name from the BAM, and HiPhase requires it to match sample_id). Fails on any of these. Base modification tags (MM/ML) on a sample of reads only produce a warning message, as in the alignment path: without them the 5mCpG outputs are empty."
   }
 
   parameter_meta {
@@ -572,11 +576,20 @@ task check_bam_sample_name {
     aligned_bam_index: {
       name: "Pre-aligned BAM index (optional so that a missing index fails here with a clear message)"
     }
+    ref_index: {
+      name: "Reference FASTA index (.fai)"
+    }
+    n_reads_for_tags: {
+      name: "Number of primary reads, from the start of the BAM, checked for MM/ML tags"
+    }
     runtime_attributes: {
       name: "Runtime attribute structure"
     }
-    sample_name_matches: {
-      name: "True when every @RG SM equals sample_id (the task fails otherwise)"
+    passed: {
+      name: "True when every check passed (the task fails otherwise)"
+    }
+    msg: {
+      name: "Warnings, e.g. missing base modification tags"
     }
   }
 
@@ -584,6 +597,8 @@ task check_bam_sample_name {
     String sample_id
     File? aligned_bam
     File? aligned_bam_index
+    File ref_index
+    Int n_reads_for_tags = 10000
 
     RuntimeAttributes runtime_attributes
   }
@@ -604,10 +619,50 @@ task check_bam_sample_name {
       exit 1
     fi
     bam_name=$(basename "~{aligned_bam}")
+    touch messages.txt
 
     samtools --version
 
-    samtools view -H "~{aligned_bam}" | grep '^@RG' > read_groups.txt || true
+    # Truncation: quickcheck verifies the header and the BGZF end-of-file marker
+    if ! samtools quickcheck -v "~{aligned_bam}" >&2; then
+      echo "ERROR: ${bam_name} fails samtools quickcheck (truncated or not a valid BAM)" >&2
+      exit 1
+    fi
+
+    samtools view -H "~{aligned_bam}" > header.sam
+
+    # Sort order
+    if ! awk -F '\t' '/^@HD/ { for (i = 2; i <= NF; i++) if ($i == "SO:coordinate") found = 1 } END { exit !found }' header.sam; then
+      echo "ERROR: ${bam_name} is not coordinate-sorted: its @HD line is \"$(grep '^@HD' header.sam || true)\"; expected SO:coordinate" >&2
+      exit 1
+    fi
+
+    # Reference: @SQ names and lengths, in order, must equal the reference .fai
+    awk -F '\t' -v OFS='\t' '/^@SQ/ {
+        sn = ""; ln = ""
+        for (i = 2; i <= NF; i++) {
+          if ($i ~ /^SN:/) sn = substr($i, 4)
+          if ($i ~ /^LN:/) ln = substr($i, 4)
+        }
+        print sn, ln
+      }' header.sam > bam_sequences.tsv
+    cut -f 1,2 "~{ref_index}" > ref_sequences.tsv
+    if ! diff -q bam_sequences.tsv ref_sequences.tsv > /dev/null; then
+      echo "ERROR: @SQ lines of ${bam_name} ($(wc -l < bam_sequences.tsv) sequences) differ from the reference $(basename "~{ref_index}") ($(wc -l < ref_sequences.tsv) sequences); the BAM was aligned to a different reference. First differences (< BAM, > reference):" >&2
+      diff bam_sequences.tsv ref_sequences.tsv | grep '^[<>]' | head -n 10 >&2 || true
+      exit 1
+    fi
+
+    # Index: it must load for this BAM
+    ln -s "~{aligned_bam}" input.bam
+    ln -s "~{aligned_bam_index}" input.bam.bai
+    if ! samtools idxstats input.bam > idxstats.tsv; then
+      echo "ERROR: the index $(basename "~{aligned_bam_index}") does not load for ${bam_name}" >&2
+      exit 1
+    fi
+
+    # Sample name: every @RG SM must equal the sample ID
+    grep '^@RG' header.sam > read_groups.txt || true
 
     if [[ ! -s read_groups.txt ]]; then
       echo "ERROR: ${bam_name} has no @RG header lines; add one with SM:~{sample_id}" >&2
@@ -633,10 +688,39 @@ task check_bam_sample_name {
     fi
 
     echo "All $(wc -l < read_groups.txt) read groups have SM:~{sample_id}"
+
+    # Base modification tags (warning only): count MM/ML on the first primary reads
+    samtools view -F 0x900 "~{aligned_bam}" \
+      | awk -F '\t' -v n=~{n_reads_for_tags} '
+          NR > n { exit }
+          {
+            mm = 0; ml = 0
+            for (i = 12; i <= NF; i++) {
+              if ($i ~ /^(MM|Mm):Z:/) mm = 1
+              if ($i ~ /^(ML|Ml):B:/) ml = 1
+            }
+            reads++; if (mm && ml) tagged++
+          }
+          END { printf "%d\t%d\n", reads, tagged }
+        ' > base_modification_counts.tsv || true  # samtools stops on SIGPIPE once awk has read enough
+    if [[ ! -s base_modification_counts.tsv ]]; then
+      echo "ERROR: could not read records from ${bam_name}" >&2
+      exit 1
+    fi
+    read -r n_checked n_tagged < base_modification_counts.tsv
+    echo "Reads with MM and ML tags: ${n_tagged} of the first ${n_checked} primary reads"
+    if [[ "${n_tagged}" -eq 0 ]]; then
+      echo "WARNING: pre-aligned BAM ${bam_name} has no base modification tags (MM/ML) in its first ${n_checked} primary reads. 5mCpG pileups will be empty." | tee -a messages.txt >&2
+    elif [[ "${n_tagged}" -lt "${n_checked}" ]]; then
+      echo "WARNING: only ${n_tagged} of the first ${n_checked} primary reads of pre-aligned BAM ${bam_name} have base modification tags (MM/ML)." | tee -a messages.txt >&2
+    fi
+
+    echo "Pre-aligned BAM checks passed for ${bam_name}"
   >>>
 
   output {
-    Boolean sample_name_matches = true
+    Boolean passed = true
+    Array[String] msg = read_lines("messages.txt")
   }
 
   runtime {
