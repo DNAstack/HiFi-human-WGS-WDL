@@ -333,7 +333,7 @@ workflow upstream {
     runtime_attributes = default_runtime_attributes
   }
 
-  # Sex is inferred by mosdepth, so DeepVariant waits for it when haploid calling is on.
+  # Sex is inferred by mosdepth, so DeepVariant now starts after mosdepth.
   # Parabricks DeepVariant has no PAR BED option, so haploid calling applies to the
   # Google DeepVariant path only.
   Boolean use_parabricks_path = use_gpu && use_parabricks_deepvariant
