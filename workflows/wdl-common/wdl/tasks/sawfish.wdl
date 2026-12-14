@@ -186,6 +186,9 @@ task sawfish_call {
     report_supporting_reads: {
       description: "Report supporting reads"
     }
+    treat_single_copy_as_haploid: {
+      description: "Genotype SVs as haploid in regions whose expected copy number (sawfish discover --expected-cn) is 1"
+    }
     copynum_bedgraph_names: {
       description: "CNV copy number BEDGraph output filenames"
     }
@@ -218,6 +221,7 @@ task sawfish_call {
     File ref_index
     String out_prefix
     Boolean report_supporting_reads = true
+    Boolean treat_single_copy_as_haploid = false
     Array[String] copynum_bedgraph_names
     Array[String] depth_bw_names
     Array[String] gc_bias_corrected_depth_bw_names
@@ -256,6 +260,7 @@ task sawfish_call {
     sawfish joint-call \
       --threads ~{threads} \
       ~{if report_supporting_reads then "--report-supporting-reads" else ""} \
+      ~{if treat_single_copy_as_haploid then "--treat-single-copy-as-haploid" else ""} \
       ${SAMPLES[@]/#/$PREFIX} \
       --output-dir "~{out_prefix}"
 

@@ -50,6 +50,12 @@ workflow deepvariant {
     gvcf_output: {
       description: "Output GVCF?"
     }
+    haploid_contigs: {
+      description: "Comma-separated contigs to call as haploid outside par_regions_bed (e.g. chrX,chrY for an XY sample). Leave unset for XX samples."
+    }
+    par_regions_bed: {
+      description: "Pseudoautosomal region BED; required when haploid_contigs is set"
+    }
     deepvariant_version: {
       description: "DeepVariant version"
     }
@@ -74,6 +80,8 @@ workflow deepvariant {
     String ref_name
     Boolean output_deepvariant_phasing = false
     Boolean gvcf_output = true
+    String? haploid_contigs
+    File? par_regions_bed
     String deepvariant_version = "1.10.0"
     Boolean gpu
     Int max_nproc = 64
@@ -101,6 +109,8 @@ workflow deepvariant {
       total_deepvariant_tasks = total_deepvariant_tasks,
       output_deepvariant_phasing = output_deepvariant_phasing,
       gvcf_output = gvcf_output,
+      haploid_contigs = haploid_contigs,
+      par_regions_bed = par_regions_bed,
       docker_image = docker_image,
       runtime_attributes = default_runtime_attributes
     }
@@ -139,6 +149,8 @@ workflow deepvariant {
     ref_index = ref_index,
     ref_name = ref_name,
     total_deepvariant_tasks = total_deepvariant_tasks,
+    haploid_contigs = haploid_contigs,
+    par_regions_bed = par_regions_bed,
     docker_image = docker_image,
     runtime_attributes = default_runtime_attributes
   }
@@ -201,6 +213,12 @@ task deepvariant_make_examples {
     gvcf_output: {
       description: "Output GVCF nonvariant site TFRecords"
     }
+    haploid_contigs: {
+      description: "Comma-separated contigs to call as haploid outside par_regions_bed"
+    }
+    par_regions_bed: {
+      description: "Pseudoautosomal region BED; required when haploid_contigs is set"
+    }
     docker_image: {
       description: "Docker image URL"
     }
@@ -227,6 +245,8 @@ task deepvariant_make_examples {
     Int total_deepvariant_tasks
     Boolean output_deepvariant_phasing
     Boolean gvcf_output
+    String? haploid_contigs
+    File? par_regions_bed
     String docker_image
     Int threads_per_task = 1
     Int mem_gb_per_task = 4
@@ -239,6 +259,11 @@ task deepvariant_make_examples {
 
   command <<<
     set -euo pipefail
+
+    if [ "~{defined(haploid_contigs)}" == "true" ] && [ "~{defined(par_regions_bed)}" != "true" ]; then
+      echo "haploid_contigs is set but par_regions_bed is not: refusing to call the pseudoautosomal regions as haploid." >&2
+      exit 1
+    fi
 
     BAMS=()
     for i in ~{sep=" " aligned_bams}; do
@@ -272,6 +297,8 @@ task deepvariant_make_examples {
         ~{if (gvcf_output) then "--gvcf 'nonvariant_site_tfrecords/gvcf.tfrecord@~{total_deepvariant_tasks}.gz'" else ""} \
         ~{if (output_deepvariant_phasing) then "--output_phase_info=true" else ""} \
         ~{if (output_deepvariant_phasing) then "--output_local_read_phasing='read_phasing/read_phasing_debug@~{total_deepvariant_tasks}.tsv'" else ""} \
+        ~{if defined(haploid_contigs) then "--haploid_contigs '" + select_first([haploid_contigs]) + "'" else ""} \
+        ~{if defined(par_regions_bed) && defined(haploid_contigs) then "--par_regions_bed '" + select_first([par_regions_bed]) + "'" else ""} \
         --checkpoint /opt/models/pacbio \
         --task {}
 
@@ -533,6 +560,12 @@ task deepvariant_postprocess_variants {
     total_deepvariant_tasks: {
       description: "Total DeepVariant tasks"
     }
+    haploid_contigs: {
+      description: "Comma-separated contigs to call as haploid outside par_regions_bed"
+    }
+    par_regions_bed: {
+      description: "Pseudoautosomal region BED; required when haploid_contigs is set"
+    }
     docker_image: {
       description: "Docker image URL"
     }
@@ -557,6 +590,8 @@ task deepvariant_postprocess_variants {
     File ref_index
     String ref_name
     Int total_deepvariant_tasks
+    String? haploid_contigs
+    File? par_regions_bed
     String docker_image
     Int threads = 8
     Int mem_gb = 48
@@ -571,6 +606,11 @@ task deepvariant_postprocess_variants {
 
   command <<<
     set -euo pipefail
+
+    if [ "~{defined(haploid_contigs)}" == "true" ] && [ "~{defined(par_regions_bed)}" != "true" ]; then
+      echo "haploid_contigs is set but par_regions_bed is not: refusing to call the pseudoautosomal regions as haploid." >&2
+      exit 1
+    fi
 
     tar --no-same-owner --gzip --extract --verbose --file "~{tfrecords_tar}"
 
@@ -604,6 +644,8 @@ task deepvariant_postprocess_variants {
         then "--nonvariant_site_tfrecord_path nonvariant_site_tfrecords/gvcf.tfrecord@~{total_deepvariant_tasks}.gz --gvcf_outfile ~{sample_id}.~{ref_name}.small_variants.g.vcf.gz"
         else ""} \
       ~{if (length(read_phasing_tars) > 0) then "--phased_reads_input_path=read_phasing/read_phasing_debug@~{total_deepvariant_tasks}.tsv" else ""} \
+      ~{if defined(haploid_contigs) then "--haploid_contigs '" + select_first([haploid_contigs]) + "'" else ""} \
+      ~{if defined(par_regions_bed) && defined(haploid_contigs) then "--par_regions_bed '" + select_first([par_regions_bed]) + "'" else ""} \
       --outfile "~{sample_id}.~{ref_name}.small_variants.vcf.gz"
 
     # Filter for only PASS variants
