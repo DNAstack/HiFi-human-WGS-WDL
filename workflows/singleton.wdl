@@ -579,6 +579,15 @@ workflow humanwgs_singleton {
       name: "Run fibertools",
       description: "Run fibertools to add nucleosome and MSP annotations to the aligned BAM"
     }
+    haploid_sex_chromosomes: {
+      name: "Haploid sex chromosomes",
+      description: "For samples whose inferred sex is MALE, call small variants on chrX/chrY as haploid outside the pseudoautosomal regions (DeepVariant --haploid_contigs/--par_regions_bed; requires par_regions_bed) and genotype SVs in single-copy regions as haploid (sawfish joint-call --treat-single-copy-as-haploid). Samples inferred FEMALE are unchanged. Parabricks DeepVariant has no PAR option and is not affected."
+    }
+    par_regions_bed: {
+      name: "Pseudoautosomal region BED",
+      description: "BED of the reference's pseudoautosomal regions (for GRCh38, DeepVariant's GRCh38_PAR.bed). Required when haploid_sex_chromosomes is true and any sample is inferred MALE.",
+      fileTypeId: "PacBio.FileTypes.bed"
+    }
     backend: {
       name: "Backend",
       description: "Backend where the workflow will be executed",
@@ -651,6 +660,8 @@ workflow humanwgs_singleton {
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
     Boolean run_fibertools = false
+    Boolean haploid_sex_chromosomes = true
+    File? par_regions_bed
 
     # Backend configuration
     String backend = "HPC"
@@ -727,6 +738,8 @@ workflow humanwgs_singleton {
     use_gpu = use_gpu,
     use_parabricks_deepvariant = use_parabricks_deepvariant,
     run_fibertools = run_fibertools,
+    haploid_sex_chromosomes = haploid_sex_chromosomes,
+    par_regions_bed = par_regions_bed,
     default_runtime_attributes = default_runtime_attributes
   }
 

@@ -225,6 +225,12 @@ workflow upstream {
     use_parabricks_deepvariant: {
       description: "Use Parabricks DeepVariant"
     }
+    haploid_sex_chromosomes: {
+      description: "Call chrX and chrY as haploid outside the PAR for samples inferred MALE (DeepVariant), and genotype SVs in single-copy regions as haploid (sawfish)"
+    }
+    par_regions_bed: {
+      description: "Pseudoautosomal region BED for the reference; required when haploid_sex_chromosomes is true and a sample is inferred MALE"
+    }
     run_fibertools: {
       description: "Run fibertools to add nucleosome and MSP annotations to the aligned BAM"
     }
@@ -256,6 +262,8 @@ workflow upstream {
     Boolean single_sample = false
     Boolean use_gpu
     Boolean use_parabricks_deepvariant
+    Boolean haploid_sex_chromosomes = false
+    File? par_regions_bed
     Boolean run_fibertools
     RuntimeAttributes default_runtime_attributes
   }
@@ -325,6 +333,19 @@ workflow upstream {
     runtime_attributes = default_runtime_attributes
   }
 
+  # Sex is inferred by mosdepth, so DeepVariant now starts after mosdepth.
+  # Parabricks DeepVariant has no PAR BED option, so haploid calling applies to the
+  # Google DeepVariant path only.
+  Boolean use_parabricks_path = use_gpu && use_parabricks_deepvariant
+  if (haploid_sex_chromosomes && mosdepth.inferred_sex == "MALE" && !use_parabricks_path) {
+    String deepvariant_haploid_contigs = "chrX,chrY"
+  }
+  String haploid_calling_msg = if (haploid_sex_chromosomes && mosdepth.inferred_sex == "MALE")
+    then (if use_parabricks_path
+      then "~{sample_id} inferred MALE, but Parabricks DeepVariant cannot take a PAR BED: chrX/chrY small variants were called diploid."
+      else "~{sample_id} inferred MALE: DeepVariant called chrX/chrY as haploid outside the PAR.")
+    else ""
+
   if (use_gpu && use_parabricks_deepvariant) {
     call ParabricksDeepVariant.parabricks_deepvariant { input:
       sample_id = sample_id,
@@ -345,6 +366,8 @@ workflow upstream {
       ref_fasta = ref_fasta,
       ref_index = ref_index,
       ref_name = ref_name,
+      haploid_contigs = deepvariant_haploid_contigs,
+      par_regions_bed = par_regions_bed,
       gpu = use_gpu,
       default_runtime_attributes = default_runtime_attributes
     }
@@ -474,6 +497,7 @@ workflow upstream {
       depth_bw_names = [depth_bw_name],
       gc_bias_corrected_depth_bw_names = [gc_bias_corrected_depth_bw_name],
       copynum_summary_names = [copynum_summary_name],
+      treat_single_copy_as_haploid = haploid_sex_chromosomes,
       runtime_attributes = default_runtime_attributes
     }
 
@@ -549,6 +573,7 @@ workflow upstream {
     Array[String] msg = flatten([
       select_first([pbmm2_msg, skip_alignment_msg]),
       [include_fail_reads],
+      [haploid_calling_msg],
       kivvi_kiv2.msg,
       kivvi_d4z4.msg,
       sawfish_discover.msg

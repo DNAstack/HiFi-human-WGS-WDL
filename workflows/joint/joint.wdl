@@ -75,6 +75,9 @@ workflow joint {
     sawfish_call_mem_gb: {
       description: "Sawfish call memory (GB)"
     }
+    haploid_sex_chromosomes: {
+      description: "Genotype SVs as haploid where the sample's expected copy number is 1 (non-PAR chrX/chrY of XY samples)"
+    }
     glnexus_mem_gb: {
       description: "GLnexus memory (GB)"
     }
@@ -95,6 +98,7 @@ workflow joint {
     File ref_fasta
     File ref_index
     Int sawfish_call_mem_gb
+    Boolean haploid_sex_chromosomes = false
     Int glnexus_mem_gb
     RuntimeAttributes default_runtime_attributes
   }
@@ -121,6 +125,7 @@ workflow joint {
     gc_bias_corrected_depth_bw_names = gc_bias_corrected_depth_bw_name,
     copynum_summary_names = copynum_summary_name,
     mem_gb = sawfish_call_mem_gb,
+    treat_single_copy_as_haploid = haploid_sex_chromosomes,
     runtime_attributes = default_runtime_attributes
   }
 
