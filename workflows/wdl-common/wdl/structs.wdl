@@ -13,7 +13,7 @@ struct RuntimeAttributes {
   ## Zones where compute will take place; required if backend is set to 'GCP-Batch'
   String zones
   ## Optional minimum CPU platform to use for tasks on GCP-Batch
-  String cpuPlatform
+  String cpu_platform
 
   ## Optional type of GPU/Accelerator to use
   String gpuType

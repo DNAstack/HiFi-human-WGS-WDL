@@ -84,7 +84,7 @@ workflow deepvariant {
   Int num_shards = 8
   Int tasks_per_shard = total_deepvariant_tasks / num_shards
 
-  String docker_image = "google/deepvariant:~{deepvariant_version}"
+  String docker_image = (if (default_runtime_attributes.container_registry == "quay.io/pacbio") then "google" else default_runtime_attributes.container_registry) + "/deepvariant:~{deepvariant_version}"
 
   scatter (shard_index in range(num_shards)) {
     Int task_start_index = shard_index * tasks_per_shard
@@ -300,7 +300,7 @@ task deepvariant_make_examples {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -389,7 +389,7 @@ task deepvariant_call_variants_cpu {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -482,7 +482,7 @@ task deepvariant_call_variants_gpu {
     gpuCount: gpuCount
     gpuType: runtime_attributes.gpuType
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -559,7 +559,7 @@ task deepvariant_postprocess_variants {
     Int total_deepvariant_tasks
     String docker_image
     Int threads = 8
-    Int mem_gb = 48
+    Int mem_gb = 72
     RuntimeAttributes runtime_attributes
   }
 
@@ -639,7 +639,7 @@ task deepvariant_postprocess_variants {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 

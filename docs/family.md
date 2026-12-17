@@ -125,7 +125,7 @@ flowchart TD
 | Boolean | run_fibertools | Run fibertools to add nucleosome and MSP annotations to the aligned BAM<br/><br/>Default: `false` | If `true`, the nucleosome-tagged BAM replaces the plain aligned BAM everywhere downstream of alignment (phasing, TRGT, methylation, etc.); DeepVariant/Sawfish/joint calling still run against the untagged BAM. |
 | String | backend | Backend where the workflow will be executed<br/><br/>`["GCP-Batch", "Azure", "AWS-HealthOmics", "HPC"]` | |
 | String? | zones | Zones where compute will take place; required if backend is set to 'GCP-Batch' | [Determining available zones in GCP-Batch](./backend-gcp-batch.md#determining-available-zones) |
-| String? | cpuPlatform | Minimum CPU platform to use for tasks on GCP-Batch | Optional; defaults to `"Intel Cascade Lake"`. |
+| String? | cpu_platform | Minimum CPU platform to use for tasks on GCP-Batch | Optional; defaults to `"Intel Cascade Lake"`. |
 | String? | gpuType | GPU type to use; required if use_gpu is set to `true` for cloud backends; must match backend | [Available GPU types](./gpu.md#gpu-types) |
 | String? | container_registry | Container registry where workflow images are hosted.<br/><br/>Default: `"quay.io/pacbio"` | If omitted, [PacBio's public Quay.io registry](https://quay.io/organization/pacbio) will be used.<br/><br/>Custom container_registry must be set if backend is set to 'AWS-HealthOmics'. |
 | Boolean | preemptible | Where possible, run tasks preemptibly<br/><br/>`[true, false]`<br/><br/>Default: `true` | If set to `true`, run tasks preemptibly where possible. If set to `false`, on-demand VMs will be used for every task. Ignored if backend is set to HPC. |

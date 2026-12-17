@@ -20,9 +20,9 @@ gcloud compute zones list | grep <region>
 
 For example, the zones in region `us-central1` are `"us-central1-a us-central1-b us-central1c us-central1f"`.
 
-#### Overriding the default cpuPlatform parameter
+#### Overriding the default cpu_platform parameter
 
-On GCP-Batch, the `cpuPlatform` input defaults to `"Intel Cascade Lake"`. Set `cpuPlatform` only to override this default.
+On GCP-Batch, the `cpu_platform` input defaults to `"Intel Cascade Lake"`. Set `cpu_platform` only to override this default.
 
 ## Running the workflow via Google Cloud Batch
 

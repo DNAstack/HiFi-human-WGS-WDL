@@ -4,3 +4,6 @@ sprocket-docs
 test
 
 *.zip
+
+# macOS Finder metadata
+.DS_Store

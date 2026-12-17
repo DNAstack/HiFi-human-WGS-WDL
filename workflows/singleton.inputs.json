@@ -12,7 +12,7 @@
   "humanwgs_singleton.run_fibertools": false,
   "humanwgs_singleton.backend": "HPC",
   "humanwgs_singleton.zones": null,
-  "humanwgs_singleton.cpuPlatform": null,
+  "humanwgs_singleton.cpu_platform": null,
   "humanwgs_singleton.gpuType": null,
   "humanwgs_singleton.container_registry": null,
   "humanwgs_singleton.preemptible": true,
