@@ -584,7 +584,7 @@ workflow humanwgs_singleton {
       hidden: true,
       group: "Resource"
     }
-    cpuPlatform: {
+    cpu_platform: {
       name: "CPU platform",
       description: "Optional minimum CPU platform to use for tasks on GCP-Batch; defaults to 'Intel Cascade Lake'",
       hidden: true,
@@ -640,7 +640,7 @@ workflow humanwgs_singleton {
     # Backend configuration
     String backend = "HPC"
     String? zones
-    String? cpuPlatform
+    String? cpu_platform
     String? gpuType
     String? container_registry
     Boolean preemptible = true
@@ -650,7 +650,7 @@ workflow humanwgs_singleton {
   call BackendConfiguration.backend_configuration { input:
     backend = backend,
     zones = zones,
-    cpuPlatform = cpuPlatform,
+    cpu_platform = cpu_platform,
     gpuType = gpuType,
     container_registry = container_registry
   }

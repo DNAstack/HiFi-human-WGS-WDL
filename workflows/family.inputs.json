@@ -12,7 +12,7 @@
   "humanwgs_family.run_fibertools": false,
   "humanwgs_family.backend": "HPC",
   "humanwgs_family.zones": null,
-  "humanwgs_family.cpuPlatform": null,
+  "humanwgs_family.cpu_platform": null,
   "humanwgs_family.gpuType": null,
   "humanwgs_family.container_registry": null,
   "humanwgs_family.preemptible": true,

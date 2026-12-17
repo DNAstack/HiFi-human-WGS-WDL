@@ -76,7 +76,7 @@ task samtools_merge {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -147,7 +147,7 @@ task samtools_fasta {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -239,7 +239,7 @@ task subset_reference {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -347,7 +347,7 @@ task subset_bam {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -423,7 +423,7 @@ task samtools_reset {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 

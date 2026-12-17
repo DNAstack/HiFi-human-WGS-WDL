@@ -300,7 +300,7 @@ task deepvariant_make_examples {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -389,7 +389,7 @@ task deepvariant_call_variants_cpu {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -482,7 +482,7 @@ task deepvariant_call_variants_gpu {
     gpuCount: gpuCount
     gpuType: runtime_attributes.gpuType
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -639,7 +639,7 @@ task deepvariant_postprocess_variants {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 

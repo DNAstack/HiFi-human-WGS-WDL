@@ -30,7 +30,7 @@ workflow backend_configuration {
     zones: {
       description: "Zones where compute will take place; required if backend is set to 'GCP-Batch'"
     }
-    cpuPlatform: {
+    cpu_platform: {
       description: "Optional minimum CPU platform to use for tasks on GCP-Batch; defaults to 'Intel Cascade Lake'"
     }
     gpuType: {
@@ -47,7 +47,7 @@ workflow backend_configuration {
   input {
     String backend
     String? zones
-    String? cpuPlatform
+    String? cpu_platform
     String? gpuType
     String? container_registry
     String default_container_registry = "quay.io/pacbio"
@@ -57,7 +57,7 @@ workflow backend_configuration {
   # Both values set the output struct backend to 'GCP-Batch'.
   if (backend == "GCP-Batch" || backend == "GCP") {
     # zones must be defined
-    # cpuPlatform may be defined; defaults to "Intel Cascade Lake" if not
+    # cpu_platform may be defined; defaults to "Intel Cascade Lake" if not
 
     # preemptible_tries applies to failures due to preemption only
     # max_retries applies to failures due to a nonzero rc
@@ -70,7 +70,7 @@ workflow backend_configuration {
       preemptible_tries: 3,
       max_retries: 0,
       zones: select_first([zones]),
-      cpuPlatform: select_first([cpuPlatform, "Intel Cascade Lake"]),
+      cpu_platform: select_first([cpu_platform, "Intel Cascade Lake"]),
       gpuType: select_first([gpuType, ""]),
       container_registry: select_first([container_registry, default_container_registry])
     }
@@ -80,7 +80,7 @@ workflow backend_configuration {
       preemptible_tries: 0,
       max_retries: 0,
       zones: select_first([zones]),
-      cpuPlatform: select_first([cpuPlatform, "Intel Cascade Lake"]),
+      cpu_platform: select_first([cpu_platform, "Intel Cascade Lake"]),
       gpuType: select_first([gpuType, ""]),
       container_registry: select_first([container_registry, default_container_registry])
     }
@@ -96,7 +96,7 @@ workflow backend_configuration {
       preemptible_tries: 1,
       max_retries: 3,
       zones: "",
-      cpuPlatform: "",
+      cpu_platform: "",
       gpuType: "",
       container_registry: select_first([container_registry, default_container_registry])
     }
@@ -106,7 +106,7 @@ workflow backend_configuration {
       preemptible_tries: 0,
       max_retries: 0,
       zones: "",
-      cpuPlatform: "",
+      cpu_platform: "",
       gpuType: "",
       container_registry: select_first([container_registry, default_container_registry])
     }
@@ -142,7 +142,7 @@ workflow backend_configuration {
       preemptible_tries: 2,
       max_retries: 1,
       zones: "",
-      cpuPlatform: "",
+      cpu_platform: "",
       gpuType: select_first([gpuType, ""]),
       container_registry: select_first([container_registry, default_container_registry])
     }
@@ -155,7 +155,7 @@ workflow backend_configuration {
       preemptible_tries: 0,
       max_retries: 3,
       zones: "",
-      cpuPlatform: "",
+      cpu_platform: "",
       gpuType: select_first([gpuType, ""]),
       container_registry: select_first([container_registry, default_container_registry])
     }

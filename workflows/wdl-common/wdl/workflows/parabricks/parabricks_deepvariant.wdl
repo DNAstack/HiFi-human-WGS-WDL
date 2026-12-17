@@ -237,7 +237,7 @@ task run_parabricks_deepvariant {
     gpuCount: gpuCount
     gpuType: runtime_attributes.gpuType
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
