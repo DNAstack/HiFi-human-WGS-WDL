@@ -101,6 +101,7 @@ flowchart TD
 | Int | pbsamoa_merge_mem_gb | pbsamoa merge memory<br/><br/>Default: `32` | |
 | Int? | hiphase_override_mem_gb | HiPhase memory override (GiB) | |
 | Int? | pbstarphase_diplotype_override_mem_gb | StarPhase diplotype memory override (GiB) | Only used when StarPhase runs. |
+| Int? | deepvariant_postprocess_variants_override_mem_gb | DeepVariant postprocess_variants memory override (GiB) | Not used by Parabricks DeepVariant. |
 | Boolean | use_gpu | Use GPU when possible<br/><br/>Default: `false` | [GPU support](./gpu.md#gpu-support) |
 | Boolean | use_parabricks_deepvariant | Use Parabricks DeepVariant implementation<br/><br/>Default: `false` | If both `use_parabricks_deepvariant` and `use_gpu` are set to `true`, Parabricks DeepVariant will be used instead of standard DeepVariant.<br/><br/>[Parabricks DeepVariant](./parabricks.md#parabricks-deepvariant-subworkflow) |
 | Boolean | run_fibertools | Run fibertools to add nucleosome and MSP annotations to the aligned BAM<br/><br/>Default: `false` | If `true`, the nucleosome-tagged BAM replaces the plain aligned BAM everywhere downstream of alignment (phasing, TRGT, methylation, etc.); DeepVariant/Sawfish/etc. still run against the untagged BAM. |

@@ -53,6 +53,9 @@ workflow deepvariant {
     deepvariant_version: {
       description: "DeepVariant version"
     }
+    deepvariant_postprocess_variants_override_mem_gb: {
+      description: "Override DeepVariant postprocess_variants memory request (GiB)"
+    }
     gpu: {
       description: "Use GPU for DeepVariant"
     }
@@ -75,6 +78,7 @@ workflow deepvariant {
     Boolean output_deepvariant_phasing = false
     Boolean gvcf_output = true
     String deepvariant_version = "1.10.0"
+    Int? deepvariant_postprocess_variants_override_mem_gb
     Boolean gpu
     Int max_nproc = 64
     RuntimeAttributes default_runtime_attributes
@@ -140,6 +144,7 @@ workflow deepvariant {
     ref_name = ref_name,
     total_deepvariant_tasks = total_deepvariant_tasks,
     docker_image = docker_image,
+    mem_gb = deepvariant_postprocess_variants_override_mem_gb,
     runtime_attributes = default_runtime_attributes
   }
 

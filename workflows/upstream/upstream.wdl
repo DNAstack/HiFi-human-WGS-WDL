@@ -216,6 +216,9 @@ workflow upstream {
     use_parabricks_deepvariant: {
       description: "Use Parabricks DeepVariant"
     }
+    deepvariant_postprocess_variants_override_mem_gb: {
+      description: "Override DeepVariant postprocess_variants memory request (GiB)"
+    }
     run_fibertools: {
       description: "Run fibertools to add nucleosome and MSP annotations to the aligned BAM"
     }
@@ -244,6 +247,7 @@ workflow upstream {
     Boolean single_sample = false
     Boolean use_gpu
     Boolean use_parabricks_deepvariant
+    Int? deepvariant_postprocess_variants_override_mem_gb
     Boolean run_fibertools
     RuntimeAttributes default_runtime_attributes
   }
@@ -312,6 +316,7 @@ workflow upstream {
       ref_index = ref_index,
       ref_name = ref_name,
       gpu = use_gpu,
+      deepvariant_postprocess_variants_override_mem_gb = deepvariant_postprocess_variants_override_mem_gb,
       default_runtime_attributes = default_runtime_attributes
     }
   }
