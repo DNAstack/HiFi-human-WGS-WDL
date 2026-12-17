@@ -120,6 +120,7 @@ flowchart TD
 | Int | pbsamoa_merge_mem_gb | pbsamoa merge memory<br/><br/>Default: `32` | |
 | Int | sawfish_call_mem_gb | Sawfish call memory<br/><br/>Default: `32` | |
 | Int | glnexus_mem_gb | GLnexus memory<br/><br/>Default: `60` | |
+| Int? | hiphase_override_mem_gb | HiPhase memory override (GiB) | |
 | Boolean | use_gpu | Use GPU when possible<br/><br/>Default: `false` | [GPU support](./gpu.md#gpu-support) |
 | Boolean | use_parabricks_deepvariant | Use Parabricks DeepVariant implementation<br/><br/>Default: `false` | If both `use_parabricks_deepvariant` and `use_gpu` are set to `true`, Parabricks DeepVariant will be used instead of standard DeepVariant.<br/><br/>[Parabricks DeepVariant](./parabricks.md#parabricks-deepvariant-subworkflow) |
 | Boolean | run_fibertools | Run fibertools to add nucleosome and MSP annotations to the aligned BAM<br/><br/>Default: `false` | If `true`, the nucleosome-tagged BAM replaces the plain aligned BAM everywhere downstream of alignment (phasing, TRGT, methylation, etc.); DeepVariant/Sawfish/joint calling still run against the untagged BAM. |

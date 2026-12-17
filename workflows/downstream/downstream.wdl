@@ -264,6 +264,9 @@ workflow downstream {
     run_starphase: {
       description: "Whether to run StarPhase task"
     }
+    hiphase_override_mem_gb: {
+      description: "Override HiPhase memory request (GiB)"
+    }
     default_runtime_attributes: {
       description: "Default runtime attribute structure"
     }
@@ -288,6 +291,7 @@ workflow downstream {
     File sawfish_expected_bed_female
     File methbat_region_tsv
     Boolean run_starphase
+    Int? hiphase_override_mem_gb
     RuntimeAttributes default_runtime_attributes
   }
 
@@ -317,6 +321,7 @@ workflow downstream {
     ref_name = ref_name,
     ref_fasta = ref_fasta,
     ref_index = ref_index,
+    mem_gb = hiphase_override_mem_gb,
     runtime_attributes = default_runtime_attributes
   }
 
