@@ -35,6 +35,9 @@ workflow pbmm2 {
     ref_name: {
       description: "Reference name"
     }
+    pbmm2_align_wgs_override_mem_gb: {
+      description: "Memory for each pbmm2_align_wgs chunk in GiB; 64 when unset"
+    }
     default_runtime_attributes: {
       description: "Default runtime attribute structure"
     }
@@ -46,6 +49,7 @@ workflow pbmm2 {
     Boolean use_alignment_chunking = true
     File ref_fasta
     String ref_name
+    Int? pbmm2_align_wgs_override_mem_gb
     RuntimeAttributes default_runtime_attributes
   }
 
@@ -71,6 +75,7 @@ workflow pbmm2 {
       ref_name = ref_name,
       chunk_index = chunk_index + 1,  # wdl is 0-indexed, pbmm2 chunking is 1-indexed
       num_chunks = index_input_bam.num_chunks,
+      mem_gb = select_first([pbmm2_align_wgs_override_mem_gb, 64]),  # 64 = pbmm2_align_wgs task default
       runtime_attributes = default_runtime_attributes
     }
   }
