@@ -267,6 +267,9 @@ workflow downstream {
     hiphase_override_mem_gb: {
       description: "Override HiPhase memory request (GiB)"
     }
+    pbstarphase_diplotype_override_mem_gb: {
+      description: "Override StarPhase diplotype memory request (GiB)"
+    }
     default_runtime_attributes: {
       description: "Default runtime attribute structure"
     }
@@ -292,6 +295,7 @@ workflow downstream {
     File methbat_region_tsv
     Boolean run_starphase
     Int? hiphase_override_mem_gb
+    Int? pbstarphase_diplotype_override_mem_gb
     RuntimeAttributes default_runtime_attributes
   }
 
@@ -399,6 +403,7 @@ workflow downstream {
       aligned_bam_index = hiphase.haplotagged_bam_indices[0],
       ref_fasta = ref_fasta,
       ref_index = ref_index,
+      mem_gb = pbstarphase_diplotype_override_mem_gb,
       runtime_attributes = default_runtime_attributes
     }
   }

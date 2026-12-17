@@ -558,6 +558,11 @@ workflow humanwgs_singleton {
       description: "Override HiPhase memory request (GiB)",
       group: "Resource"
     }
+    pbstarphase_diplotype_override_mem_gb: {
+      name: "StarPhase diplotype memory override",
+      description: "Override StarPhase diplotype memory request (GiB)",
+      group: "Resource"
+    }
     use_gpu: {
       name: "Use GPU",
       description: "Use GPU when possible",
@@ -639,6 +644,7 @@ workflow humanwgs_singleton {
     Boolean use_alignment_chunking = true
     Int pbsamoa_merge_mem_gb = 32
     Int? hiphase_override_mem_gb
+    Int? pbstarphase_diplotype_override_mem_gb
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
     Boolean run_fibertools = false
@@ -738,6 +744,7 @@ workflow humanwgs_singleton {
     methbat_region_tsv = methbat_region_tsv,
     run_starphase = run_starphase,
     hiphase_override_mem_gb = hiphase_override_mem_gb,
+    pbstarphase_diplotype_override_mem_gb = pbstarphase_diplotype_override_mem_gb,
     default_runtime_attributes = default_runtime_attributes
   }
 
