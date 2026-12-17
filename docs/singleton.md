@@ -101,6 +101,7 @@ flowchart TD
 | Int | pbsamoa_merge_mem_gb | pbsamoa merge memory<br/><br/>Default: `32` | |
 | Boolean | use_gpu | Use GPU when possible<br/><br/>Default: `false` | [GPU support](./gpu.md#gpu-support) |
 | Boolean | use_parabricks_deepvariant | Use Parabricks DeepVariant implementation<br/><br/>Default: `false` | If both `use_parabricks_deepvariant` and `use_gpu` are set to `true`, Parabricks DeepVariant will be used instead of standard DeepVariant.<br/><br/>[Parabricks DeepVariant](./parabricks.md#parabricks-deepvariant-subworkflow) |
+| File? | custom_deepvariant_model_tar | Optional tarball of a custom DeepVariant model, used in place of the bundled PacBio model | Used by make_examples and call_variants. Must be trained for DeepVariant 1.10.0; models built for 1.6.x will not work. Not used by Parabricks DeepVariant. |
 | Boolean | run_fibertools | Run fibertools to add nucleosome and MSP annotations to the aligned BAM<br/><br/>Default: `false` | If `true`, the nucleosome-tagged BAM replaces the plain aligned BAM everywhere downstream of alignment (phasing, TRGT, methylation, etc.); DeepVariant/Sawfish/etc. still run against the untagged BAM. |
 | String | backend | Backend where the workflow will be executed<br/><br/>`["GCP-Batch", "Azure", "AWS-HealthOmics", "HPC"]` | |
 | String? | zones | Zones where compute will take place; required if backend is set to 'GCP-Batch' | [Determining available zones in GCP-Batch](./backend-gcp-batch.md#determining-available-zones) |
