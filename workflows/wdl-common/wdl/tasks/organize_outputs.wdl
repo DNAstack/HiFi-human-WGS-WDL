@@ -32,7 +32,7 @@ task create_timestamp {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -94,7 +94,7 @@ task organize_outputs {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
 
@@ -162,6 +162,6 @@ task organize_per_sample_outputs {
     preemptible: runtime_attributes.preemptible_tries
     maxRetries: runtime_attributes.max_retries
     zones: runtime_attributes.zones
-    cpuPlatform: runtime_attributes.cpuPlatform
+    cpuPlatform: runtime_attributes.cpu_platform
   }
 }
