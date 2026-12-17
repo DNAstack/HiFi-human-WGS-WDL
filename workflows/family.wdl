@@ -603,6 +603,11 @@ workflow humanwgs_family {
       description: "Override DeepVariant postprocess_variants memory request (GiB)",
       group: "Resource"
     }
+    pbmm2_align_wgs_override_mem_gb: {
+      name: "pbmm2 alignment memory override",
+      description: "Override pbmm2 alignment memory request per chunk (GiB)",
+      group: "Resource"
+    }
     use_gpu: {
       name: "Use GPU",
       description: "Use GPU when possible",
@@ -678,6 +683,7 @@ workflow humanwgs_family {
     Int? hiphase_override_mem_gb
     Int? pbstarphase_diplotype_override_mem_gb
     Int? deepvariant_postprocess_variants_override_mem_gb
+    Int? pbmm2_align_wgs_override_mem_gb
     Boolean use_gpu = false
     Boolean use_parabricks_deepvariant = false
     Boolean run_fibertools = false
@@ -759,6 +765,7 @@ workflow humanwgs_family {
       use_gpu = use_gpu,
       use_parabricks_deepvariant = use_parabricks_deepvariant,
       deepvariant_postprocess_variants_override_mem_gb = deepvariant_postprocess_variants_override_mem_gb,
+      pbmm2_align_wgs_override_mem_gb = pbmm2_align_wgs_override_mem_gb,
       run_fibertools = run_fibertools,
       default_runtime_attributes = default_runtime_attributes
     }
